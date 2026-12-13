@@ -11,6 +11,7 @@ from dataclasses import replace
 
 from foundry.contracts import SessionEvent
 from foundry.persistence import EventConflict, SQLiteSessionStore
+from foundry.errors import ConcurrentWrite
 
 
 def event(number=1, session="session-1"):
@@ -169,3 +170,11 @@ os._exit(23)
     def test_in_memory_store_is_rejected(self):
         with self.assertRaises(ValueError):
             SQLiteSessionStore(":memory:")
+
+    def test_expected_sequence_guards_writes_but_allows_committed_retries(self):
+        self.assertEqual(self.store.append(event(), expected_sequence=0), 1)
+        with self.assertRaises(ConcurrentWrite):
+            self.store.append(event(2), expected_sequence=0)
+        self.assertEqual(self.store.append(event(2), expected_sequence=1), 2)
+        self.assertEqual(self.store.append(event(), expected_sequence=0), 1)
+        self.assertEqual(len(self.store.read('session-1')), 2)

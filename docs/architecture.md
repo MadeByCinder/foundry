@@ -15,11 +15,14 @@ Do not implement a second competing model loop around a runtime's internal loop.
 2. Agent runtime: accepts a bounded task, returns a proposal and artifacts. It cannot
    itself authorize verified or accepted project status.
 3. Workspace provider: prepares and inspects disposable environments, snapshots
-   changes, and cleans up. A checkout alone is not a security sandbox.
+   changes, and cleans up. The local provider uses independent clones and durable content snapshots outside
+   disposable checkouts (see workspaces.md). A checkout alone is not a security sandbox.
 4. Verifier: checks an immutable source snapshot against a versioned acceptance
    contract and emits evidence. Agent-written tests are useful but insufficient alone.
-5. Controller (next milestone): governs task transitions, budgets, retries,
-   reconciliation, and whether all required checks are satisfied.
+5. Controller: implements versioned task transitions, attempt limits, worker
+   ownership, and required-evidence gates. Reconciliation is currently a trusted
+   caller attestation; runtime interruption and external inspection are not implemented.
+   Monetary/time budgets remain future work.
 
 Core contracts have no provider imports. Concrete adapters will implement ports.
 Start with one runtime and one workspace provider; do not implement multiple vendors

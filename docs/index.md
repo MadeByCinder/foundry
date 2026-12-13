@@ -15,3 +15,8 @@ identified as implemented in README.md.
 
 - [Current implementation and next step](status.md)
 - [Event-store API and recovery guarantees](event-store.md)
+
+- [Task controller API and trust boundaries](controller.md)
+
+- [Workspace snapshots, restoration, and cleanup](workspaces.md)
+- [Workspace design decision](decisions/0004-local-workspaces.md)

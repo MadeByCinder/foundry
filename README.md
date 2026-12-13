@@ -8,8 +8,13 @@ using replaceable coding runtimes and isolated execution environments.
 
 Implemented: SQLite-backed durable session events with ordered writes, retry
 deduplication, conflicting-identity rejection, and crash-recovery tests.
-No model calls, scheduler, sandbox, deployment, or completion enforcement exists yet.
-See [current status](docs/status.md) and [event-store semantics](docs/event-store.md).
+Implemented: event-sourced task transitions, worker ownership checks, attempt limits,
+and completion gates requiring matching evidence for every pinned check.
+Implemented: independent local Git workspaces, recoverable preparation/cleanup,
+and durable source snapshots with restoration after checkout deletion.
+See [workspace semantics and limits](docs/workspaces.md).
+No model calls, execution scheduler, sandbox, verification runner, or deployment exists yet.
+See [current status](docs/status.md) [event-store semantics](docs/event-store.md), and [controller API](docs/controller.md).
 
 ## Start here
 

@@ -8,8 +8,8 @@ Output: a reviewable code snapshot plus recorded check results and honest task s
 ## Implementation order
 
 1. **Implemented:** durable event store with ordered writes, idempotent operation IDs, and recovery tests. See status.md.
-2. Controller with pending/running/verification/blocked/completed transitions.
-3. One workspace provider with explicit isolation guarantees and snapshot recovery.
+2. **Implemented:** controller with pending/running/verification/blocked/completed transitions, attempt limits, and evidence gates. External reconciliation execution remains pending.
+3. **Implemented:** independent local Git workspace provider with content snapshots, restoration, and guarded cleanup. Checkout separation is not a security sandbox; see workspaces.md.
 4. One supported coding-runtime adapter, validated against its actual API.
 5. Check runner, run manifest, and required-evidence aggregation.
 6. CLI for submit, status, interrupt, resume, and inspect evidence.

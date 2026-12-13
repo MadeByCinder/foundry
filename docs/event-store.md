@@ -59,3 +59,11 @@ An event commit is not atomic with an external action. This store cannot alone
 provide exactly-once deployment, PR creation, or payment execution. The controller
 must reconcile uncertain external outcomes. It also must persist processing cursors
 with its state transitions to avoid losing or double-applying derived state.
+
+## Optimistic concurrency
+
+`append(event, expected_sequence=N)` commits a new event only if the session still
+has N events. A mismatch raises the provider-independent ConcurrentWrite error.
+The check and insertion share a transaction. Identical committed retries still
+return the original sequence even if the session has since advanced. This enables
+controllers to prevent concurrent decisions from silently overwriting each other.

@@ -7,10 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..contracts import SessionEvent, StoredEvent
-
-
-class EventConflict(ValueError):
-    """An existing identity was reused with different event content."""
+from ..errors import ConcurrentWrite, EventConflict
 
 
 def _identifier(value: str) -> None:
@@ -103,7 +100,11 @@ class SQLiteSessionStore:
         connection.execute("PRAGMA synchronous=FULL")
         return connection
 
-    def append(self, event: SessionEvent) -> int:
+    def append(self, event: SessionEvent, expected_sequence: int | None = None) -> int:
+        if expected_sequence is not None and (
+            type(expected_sequence) is not int or expected_sequence < 0
+        ):
+            raise ValueError("Expected sequence must be a nonnegative integer")
         for value in (event.event_id, event.session_id, event.operation_id, event.kind):
             _identifier(value)
         payload = _payload(event.payload_json)
@@ -128,6 +129,8 @@ class SQLiteSessionStore:
                         "SELECT COALESCE(MAX(sequence), 0) + 1 FROM events WHERE session_id=?",
                         (event.session_id,),
                     ).fetchone()[0]
+                    if expected_sequence is not None and sequence - 1 != expected_sequence:
+                        raise ConcurrentWrite("Session changed; reload before issuing a new command")
                     connection.execute(
                         "INSERT INTO events VALUES (?, ?, ?, ?, ?, ?, ?)",
                         (event.session_id, sequence, event.event_id, event.operation_id,
