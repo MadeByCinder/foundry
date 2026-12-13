@@ -1,0 +1,31 @@
+# Milestone 01: One recoverable, verified coding task
+
+Implement one vertical slice before adding automated project decomposition.
+
+Input: a repository, a bounded task, explicit acceptance criteria, and required checks.
+Output: a reviewable code snapshot plus recorded check results and honest task status.
+
+## Implementation order
+
+1. **Implemented:** durable event store with ordered writes, idempotent operation IDs, and recovery tests. See status.md.
+2. Controller with pending/running/verification/blocked/completed transitions.
+3. One workspace provider with explicit isolation guarantees and snapshot recovery.
+4. One supported coding-runtime adapter, validated against its actual API.
+5. Check runner, run manifest, and required-evidence aggregation.
+6. CLI for submit, status, interrupt, resume, and inspect evidence.
+
+## Required demonstrations
+
+- Complete a small real coding task and verify the resulting snapshot.
+- A failed or skipped required check prevents verified completion.
+- Missing check evidence prevents completion even if other checks pass.
+- Changing source or acceptance criteria invalidates incompatible evidence.
+- Kill and restart the controller; retained work and events remain available.
+- An operation with an uncertain outcome is reconciled before being repeated.
+- Exhausting retries or budget produces an explicit incomplete result.
+- Compare against the same runtime without Foundry using the same task and budget.
+
+## Deferred
+
+Parallel agents, autonomous requirement expansion, automatic memory consolidation,
+deployment, provider switching, and large-project integration scheduling.
