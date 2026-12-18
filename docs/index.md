@@ -20,3 +20,10 @@ identified as implemented in README.md.
 
 - [Workspace snapshots, restoration, and cleanup](workspaces.md)
 - [Workspace design decision](decisions/0004-local-workspaces.md)
+
+- [Runtime API and recovery limits](runtime.md)
+- [Live runtime experiment](runtime-experiment.md)
+- [Runtime integration decision](decisions/0005-codex-app-server.md)
+
+- [Pinned checks, artifacts, and run manifests](verification.md)
+- [Local verification decision](decisions/0006-local-verification.md)

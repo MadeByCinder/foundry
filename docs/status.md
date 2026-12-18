@@ -4,47 +4,58 @@ Updated: 2026-12-12
 
 ## Implemented
 
-- SQLite event log: ordered session cursors, retry deduplication, conflict rejection,
-  append-only guards, and atomic expected-sequence checks.
-- Task controller: pending/running/verification/blocked/completed states,
-  persistent command receipts, worker ownership tokens, attempt limits, and recovery.
-- Completion gates require all pinned checks to pass on matching source and requirements.
-- Requirement revisions invalidate evidence and cannot reset the attempt budget.
-- Interruptions invalidate worker ownership and require reconciliation attestation.
+- SQLite session events with ordered cursors, idempotent writes, and revision guards.
+- Task controller with ownership tokens, attempt limits, reconciliation gates, and
+  completion requiring matching evidence for every pinned acceptance check.
+- Independent local Git workspaces, durable source snapshots, restoration, and
+  guarded cleanup. See [workspace semantics](workspaces.md).
+- Codex app-server adapter with durable attempt/thread/turn identities, filtered
+  public events, restricted execution, approval denial, cancellation, saved-turn
+  inspection, explicit resumed attempts, and completed-receipt reuse.
+- TaskRunner connects owned attempts to runtime proposals and submits snapshots
+  for verification. Runtime output cannot grant completed status.
 
-- Local workspace provider: independent clones, pinned revisions, operation retry
-  records, restart recovery, source-content snapshots, restoration, and guarded cleanup.
-- Snapshots and retired-operation tombstones survive checkout cleanup.
-  See [workspace guarantees and limits](workspaces.md).
+- Local verification with pinned acceptance definitions, fresh snapshot restorations,
+  bounded subprocess output, content-addressed artifacts/manifests, durable receipts,
+  and controller completion/reconciliation gates. See [verification](verification.md).
 
 ## Verified
 
-62 tests pass on Python 3.13 (43 existing tests and 19 workspace tests). Coverage includes storage crash recovery, concurrent
-writes, competing claims, identical command retries, process exit after a claim,
-failed commits, stale worker rejection, missing/failing evidence, mismatched snapshots
-and versions, requirement revisions, and attempt exhaustion. Workspace tests use
-real Git repositories and abrupt subprocess exits during clone, restore, snapshot
-publication, and cleanup. They also cover source/index preservation, concurrent
-retries, exact source-content round trips, and cleanup ownership/symlink guards.
+113 tests pass on Python 3.13: 62 prior tests, 27 runtime/runner tests, and
+24 verification tests. Verification tests execute real local commands and cover
+passing/failing evidence, input/source drift, artifacts, cleanup failure, bounded
+output, cancellation, concurrency, and refusal to replay after abrupt host exit. The runtime
+suite uses real subprocess protocol fixtures, not model calls. It covers lost
+acknowledgments, abrupt host exit, concurrent attempts, event ordering and identity,
+malformed/oversized messages, private-payload exclusion, denial, cancellation,
+resume, snapshot failure, and controller ownership/completion boundaries.
 
 ```sh
+PYTHONPYCACHEPREFIX=/private/tmp/foundry-verification-pycache /opt/homebrew/bin/python3.13 -m compileall -q src scripts tests
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src /opt/homebrew/bin/python3.13 -m unittest discover -s tests -v
 ```
 
-## Runtime discovery
+Live tests used codex-cli 0.163.0-alpha.10.2 and the host-configured gpt-6-astra.
+Startup, streaming, restart/resume, interruption, approval denial, and read-only vs
+workspace-write behavior were exercised. The adapter/controller smoke test fixed
+a synthetic bug, captured and restored its snapshot, and passed a host assertion.
+The controller remained in verification. See [experiment results](runtime-experiment.md).
 
-Read-only inspection found local codex-cli 0.163.0-alpha.10.2. Its app-server help
-advertises stdio transport and protocol-schema generation. No server was launched,
-no model was called, and resume/interrupt/approval behavior has not been exercised.
-This is discovery, not a successful runtime integration experiment.
+## Important recovery finding
+
+Forced app-server disconnection allowed an already-started tool to complete a
+delayed write. The adapter recorded uncertain, produced no snapshot, and refused
+replay. Saved interrupted status does not prove process quiescence. Stronger
+descendant supervision and external-effect reconciliation remain prerequisites
+for unattended recovery. See [runtime contract](runtime.md).
 
 ## Next
 
-Workspace provider work is complete within its documented local, trusted-host scope.
-Next: run the planned adapter experiment for supported
-session resume, interruption, permissions, and event behavior.
+Build the CLI for submit, status, interrupt, resume, and evidence inspection.
+Then complete end-to-end milestone evaluations and comparison against the runtime
+alone. Strengthen process isolation before unattended execution/recovery.
 
-No coding runtime adapter, process cancellation, sandbox, verification runner,
-CLI, deployment, or end-to-end coding evaluation exists yet. The controller trusts
-its caller's evidence and reconciliation references. It enforces attempt limits,
-not monetary/time budgets. Physical disk-failure resilience is not demonstrated.
+No general security sandbox, automated external reconciliation, approval-granting
+UI, CLI, deployment, or end-to-end comparative evaluation
+exists yet. Attempt limits exist; monetary/token budgets do not. Physical disk
+failure and cross-version/platform runtime compatibility are not demonstrated.

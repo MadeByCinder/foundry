@@ -10,8 +10,8 @@ Output: a reviewable code snapshot plus recorded check results and honest task s
 1. **Implemented:** durable event store with ordered writes, idempotent operation IDs, and recovery tests. See status.md.
 2. **Implemented:** controller with pending/running/verification/blocked/completed transitions, attempt limits, and evidence gates. External reconciliation execution remains pending.
 3. **Implemented:** independent local Git workspace provider with content snapshots, restoration, and guarded cleanup. Checkout separation is not a security sandbox; see workspaces.md.
-4. One supported coding-runtime adapter, validated against its actual API.
-5. Check runner, run manifest, and required-evidence aggregation.
+4. **Implemented locally:** Codex app-server adapter, controller integration, and live lifecycle probes. Detached-process supervision and unattended recovery remain unresolved; see runtime-experiment.md.
+5. **Implemented locally:** pinned check runner, durable run manifests, and controller evidence submission. Trusted subprocess tests cover pass/fail and recovery; see verification.md.
 6. CLI for submit, status, interrupt, resume, and inspect evidence.
 
 ## Required demonstrations

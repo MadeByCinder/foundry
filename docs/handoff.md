@@ -8,10 +8,11 @@ Build a dependable AI coding harness for substantial software projects. Foundry
 owns requirements, orchestration, durable records, and verification decisions;
 an existing coding runtime will own the model/tool loop.
 
-**Next: the supported runtime adapter experiment**, step 4 in `docs/milestone-01.md`.
-The workspace provider is now implemented; read `docs/workspaces.md` and decision
-0004 for exact semantics and limits. Do not replace the controller or workspace
-provider. All controller and workspace changes remain uncommitted.
+**Next: CLI**, step 6 in `docs/milestone-01.md`. The runtime adapter,
+TaskRunner, local verifier, and VerificationRunner are implemented and tested.
+Read `docs/verification.md`, `docs/runtime.md`, and decisions 0005/0006 first.
+Controller/workspace work was committed as `7b15656`; runtime and verification
+changes remain uncommitted. Preserve this existing implementation.
 
 ## Read in this order
 
@@ -37,7 +38,7 @@ provider. All controller and workspace changes remain uncommitted.
 - Interruptions invalidate ownership. Resume requires a reconciliation reference
   when external outcomes may be uncertain.
 
-**62 tests pass after workspace implementation (43 prior + 19 workspace tests).** Tests include storage
+**113 tests pass (62 prior + 27 runtime/runner + 24 verification tests).** Tests include storage
 recovery after abrupt subprocess exits, concurrent claims and retries, failed
 commits, stale workers, incomplete or outdated evidence, and attempt exhaustion.
 
@@ -53,16 +54,10 @@ standard library only. SQLite uses WAL and synchronous=FULL on local storage.
 
 ## Git and working-tree state
 
-HEAD at the original handoff: `7e7adcb` (`second commit`). The controller implementation and
-related documentation are **uncommitted**. Preserve tracked modifications and
-untracked files. Do not reset, clean, or assume that HEAD contains all completed work.
-
-Original handoff changes: README, architecture/event-store/index/milestone/status docs, SQLite store,
-ports, and event-store tests. New: controller docs and decision 0003, `errors.py`,
-`orchestration/`, and `tests/test_controller.py`. This handoff is also new.
-Workspace additions now include `src/foundry/workspaces/`, `tests/test_workspaces.py`,
-`docs/workspaces.md`, and decision 0004, with additive port and documentation updates.
-Run `git status --short` for the authoritative current list.
+Baseline commit: `7b15656` (`Implement task controller and recoverable local workspaces`).
+The runtime adapter, verifier, runners, tests, smoke script, and documentation updates are
+currently uncommitted. Run `git status --short` for the authoritative list.
+Do not reset, clean, or assume HEAD contains all completed work.
 
 When staging outside the repository for permissions, copy only intended source
 files back. **Exclude `.git`**; never copy an entire staged repository over the
@@ -114,22 +109,38 @@ Do not claim process, credential, filesystem, or network isolation without enfor
 - Worker tokens fence controller writes, not running processes or filesystem writes.
 - The controller is a trusted internal API, not directly exposed to agents.
 - Evidence and reconciliation references are trusted caller assertions today.
-  Artifact authentication, actual check execution, and external reconciliation are
-  not implemented. Interrupt does not stop a process.
-- Attempt limits exist; monetary/time budgets do not. No runtime adapter, execution
-  scheduler, security sandbox, verification runner, CLI, or end-to-end coding eval exists.
+  Local verification now executes pinned checks and validates content-addressed
+  artifacts. Artifact authentication and external reconciliation are not implemented. Controller interrupt does not stop a process; runtime cancellation
+  separately requests interruption and shuts down its owned process group.
+- Attempt limits and runtime wait deadlines exist; monetary/token budgets do not.
+  No execution scheduler, general security sandbox, CLI, or
+  end-to-end comparative coding evaluation exists.
 - Physical power loss, disk failure, backups, and distributed deployment are not tested.
 
 ## Runtime integration and remaining order
 
-Read-only discovery found local `codex-cli 0.163.0-alpha.10.2`. App-server help
-advertises stdio and schema generation. No server or model was run; resume,
-interrupt, approval, and event semantics remain untested. Do a small supported
-runtime experiment before finalizing live-execution behavior. Do not mistake CLI
-availability for a validated integration.
+The installed codex-cli 0.163.0-alpha.10.2 was exercised over stdio with the
+host-configured gpt-6-astra. Live probes covered startup, streaming, resume after
+restart, cancellation, approval denial, and basic filesystem permission behavior.
+The integrated smoke test fixed a synthetic bug and checked a restored snapshot;
+the controller correctly remained in verification.
 
-After workspace provider: runtime adapter, verification runner/run manifest,
-then command-line interface. Reassess interfaces based on actual integration evidence.
+Critical finding: forced server disconnection left a tool alive long enough to
+finish a delayed write. The adapter records uncertain and refuses replay; a saved
+interrupted turn is not proof of process quiescence. Reconcile processes and
+external effects before continuation. No unattended descendant supervisor exists.
+
+The adapter keeps intent and identities in `foundry.runtime/<session_id>`, outside
+the task-controller namespace. It logs allowlisted public metadata and final public
+summaries, never raw protocol/reasoning/tool payloads. Completed retries return the
+original proposal. All other retries refuse inference. Explicit resume requires a
+new attempt ID, terminal saved history, and host reconciliation. Approval requests
+are denied; there is no approval-granting UI.
+
+Next: CLI, then complete the milestone's real
+recovery/evidence demonstrations and comparison against the runtime alone.
+See `scripts/probe_codex_runtime.py` for the opt-in model-backed smoke test;
+ordinary tests use subprocess fixtures and make no model calls.
 
 ## Research principles to preserve
 
@@ -144,10 +155,26 @@ then command-line interface. Reassess interfaces based on actual integration evi
 Official sources and distinctions between findings and our design choices are in
 `docs/research.md`. The Python implementation choice is ours, not a vendor mandate.
 
+## Verification integration
+
+Pin CheckSpec versions before task creation, then use VerificationRunner after
+TaskRunner submits a snapshot. Every check uses its own restored checkout. The
+verifier records intent before execution and produces immutable hash-addressed
+results/output/manifest outside checkouts. Exact passed evidence completes tasks;
+failure/skip blocks them. Uncertain execution blocks with reconciliation required,
+retains workspaces, and skips subsequent checks. Unfinished runs refuse replay.
+
+The 24 verification tests use real subprocesses, including an abrupt host exit
+after an external effect. They do not call a model. The earlier live smoke script
+still stops at verification and is historical evidence for runtime integration;
+a complete model-to-verifier CLI demonstration is next. Local checks are trusted:
+there is no security sandbox or detached-descendant supervisor. See verification.md.
+
 ## Suggested next-session prompt
 
 > Continue Foundry in /Users/douglasuretsky/Projects/foundry. Read AGENTS.md and
-> docs/handoff.md. Preserve all uncommitted controller and workspace-provider work.
-> Start the supported runtime adapter experiment described in the milestone,
-> validating actual resume, interruption, permission, and event semantics before
-> finalizing the adapter. Update project status with demonstrated results.
+> docs/handoff.md, preserving all existing work. Implement the milestone CLI for
+> submit, status, interrupt, resume, and evidence inspection using existing ports
+> and runners. Keep durable artifacts outside disposable workspaces, acceptance
+> pinned before runtime execution, and explicit reconciliation after uncertain
+> effects. Test the integrated flow and update project status.

@@ -1,9 +1,10 @@
 """Internal extension points. Concrete implementations will enforce their contracts."""
 
 from collections.abc import Sequence
+from threading import Event
 from typing import Protocol
 
-from .contracts import Evidence, RunProposal, SessionEvent, StoredEvent, TaskSpec
+from .contracts import CheckSpec, Evidence, RunProposal, SessionEvent, StoredEvent, TaskSpec, VerificationReport
 
 
 class SessionStore(Protocol):
@@ -45,12 +46,29 @@ class WorkspaceProvider(Protocol):
 
 
 class AgentRuntime(Protocol):
-    def execute(self, task: TaskSpec, workspace_id: str, session_id: str) -> RunProposal:
-        """Execute bounded work. Resume/stream semantics require an adapter experiment."""
+    def execute(self, task: TaskSpec, workspace_id: str, session_id: str, *,
+                cancellation: Event | None = None) -> RunProposal:
+        """Execute one durable attempt; retries must not duplicate uncertain work.
+
+        Cancellation requests interruption, not verified process quiescence.
+        A returned proposal identifies captured source, never verified completion.
+        """
+        ...
+
+    def resume(self, task: TaskSpec, workspace_id: str, session_id: str, *,
+               previous_session_id: str, reconciliation_ref: str,
+               cancellation: Event | None = None) -> RunProposal:
+        """Continue a saved session only after host reconciliation, using a new attempt ID."""
         ...
 
 
 class Verifier(Protocol):
-    def verify(self, task: TaskSpec, source_snapshot: str) -> Sequence[Evidence]:
-        """Inspect this snapshot; report failures, errors, and skips without hiding them."""
+    def verify(self, task: TaskSpec, source_snapshot: str, *, check_versions: dict[str, str],
+               checks: tuple[CheckSpec, ...], run_id: str, runtime_session_id: str | None = None,
+               cancellation: Event | None = None) -> VerificationReport:
+        """Execute pinned checks on restored source, recording a durable manifest.
+
+        Unfinished attempts must not be automatically replayed. Failed, skipped,
+        errored, or uncertain execution must never be upgraded to passing evidence.
+        """
         ...

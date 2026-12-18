@@ -13,7 +13,12 @@ and completion gates requiring matching evidence for every pinned check.
 Implemented: independent local Git workspaces, recoverable preparation/cleanup,
 and durable source snapshots with restoration after checkout deletion.
 See [workspace semantics and limits](docs/workspaces.md).
-No model calls, execution scheduler, sandbox, verification runner, or deployment exists yet.
+Implemented: Codex app-server adapter with durable attempt identities, restricted
+execution, cancellation, explicit resume, and controller submission to verification.
+Live synthetic-fixture tests ran; see [runtime results](docs/runtime-experiment.md).
+Implemented: pinned local acceptance checks, durable result artifacts/run manifests,
+and controller verification submission. See [verification](docs/verification.md).
+No execution scheduler, general security sandbox, CLI, or deployment exists yet.
 See [current status](docs/status.md) [event-store semantics](docs/event-store.md), and [controller API](docs/controller.md).
 
 ## Start here
@@ -34,7 +39,8 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
 Compilation checks syntax only. Tests cover contracts, concurrent event writes,
-retry conflicts, and abrupt-process recovery; they do not establish end-to-end coding.
+retry conflicts, runtime protocol faults, and abrupt-process recovery. The live
+smoke test checks one restored source snapshot; the full milestone is not complete.
 On this Mac, `/opt/homebrew/bin/python3.13` is the validated interpreter; the system
 `python3` resolves to 3.9 and does not satisfy this project's minimum version.
 Packaging configuration is provided for future editable installs.

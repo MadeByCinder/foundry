@@ -2,7 +2,8 @@
 
 The controller is a trusted internal library, not an agent-facing endpoint.
 It accepts decisions from the host application and records each transition and
-resulting state atomically in the event store. Runtime adapters are not called yet.
+resulting state atomically in the event store. TaskRunner connects claimed tasks
+to AgentRuntime without adding provider dependencies to the controller.
 
 ## Lifecycle
 
@@ -27,7 +28,7 @@ spec = TaskSpec('task-1', 'requirements-v1', 'Fix duplicate saves', ('acceptance
 state = controller.create(spec, {'acceptance': 'check-v1'}, command_id='create-1', max_attempts=3)
 state = controller.command('task-1', command_id='claim-1', expected_revision=state.revision,
                            action='claim', worker_id='worker-1')
-# A future runtime adapter performs work and snapshots the resulting code here.
+# TaskRunner can now invoke a runtime and submit its source snapshot here.
 state = controller.command('task-1', command_id='submit-1', expected_revision=state.revision,
                            action='submit', owner_token=state.owner_token,
                            source_snapshot='immutable-snapshot-1')
@@ -65,7 +66,8 @@ recovers state after a crash. A crash after a claim leaves the task running; it 
 not automatically retry the external action. Interrupt and reconcile before resuming.
 
 Ownership tokens fence controller updates, not filesystem writes or remote actions.
-Interrupt does not kill a process. The host must stop/reconcile the actual worker,
+The controller interrupt command does not kill a process; the runtime adapter
+separately supports cancellation and owned-process-group shutdown. The host must stop/reconcile the actual worker,
 verify the reconciliation evidence, and then supply its reference. This reference
 is currently an attestation; no artifact resolver or external-action inspector exists.
 
@@ -77,3 +79,6 @@ namespace. The future runner must own check execution and artifact collection.
 State events use schema_version=1 and are rejected when unsupported. Reads scan
 one task's history; indexed receipts/checkpoints can be added if measured scale
 requires them. Persistence schema remains unchanged at version 1.
+
+See [runtime integration](runtime.md) for TaskRunner, explicit continuation, and
+the observed limits of process shutdown after disconnection.

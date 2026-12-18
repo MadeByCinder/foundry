@@ -75,3 +75,59 @@ class StoredEvent:
     sequence: int
     recorded_at: str
     event: SessionEvent
+
+
+@dataclass(frozen=True)
+class CheckSpec:
+    """Host-approved command definition. Version identifies its entire configuration."""
+
+    check_id: str
+    argv: tuple[str, ...]
+    tool_version: str
+    executable_sha256: str
+    timeout_seconds: float = 30.0
+    environment: tuple[tuple[str, str], ...] = ()
+    trusted_files: tuple[tuple[str, str], ...] = ()
+    skip_reason: str | None = None
+
+    def __post_init__(self) -> None:
+        import math
+        import re
+        if not self.check_id.strip() or not self.tool_version.strip():
+            raise ValueError('Check and tool identities are required')
+        if not isinstance(self.argv, tuple) or not self.argv or any(not isinstance(x, str) or '\0' in x for x in self.argv):
+            raise ValueError('Command must be a nonempty immutable argv tuple')
+        if not self.argv[0].startswith('/') or not re.fullmatch('[0-9a-f]{64}', self.executable_sha256):
+            raise ValueError('Pin an absolute executable and SHA-256 digest')
+        if not math.isfinite(self.timeout_seconds) or self.timeout_seconds <= 0:
+            raise ValueError('Timeout must be positive and finite')
+        for pairs in (self.environment, self.trusted_files):
+            if not isinstance(pairs, tuple) or any(not isinstance(p, tuple) or len(p) != 2 for p in pairs):
+                raise ValueError('Configuration pairs must be immutable')
+            if len({p[0] for p in pairs}) != len(pairs):
+                raise ValueError('Duplicate configuration keys')
+            if any(not isinstance(x, str) or '\0' in x for pair in pairs for x in pair):
+                raise ValueError('Invalid configuration string')
+        if any(not key or '=' in key for key, _ in self.environment):
+            raise ValueError('Invalid environment key')
+        if any(not path.startswith('/') or not re.fullmatch('[0-9a-f]{64}', digest)
+               for path, digest in self.trusted_files):
+            raise ValueError('Trusted inputs require absolute paths and SHA-256 digests')
+        if self.skip_reason is not None and not self.skip_reason.strip():
+            raise ValueError('Skip reason must be explicit')
+
+    @property
+    def version(self) -> str:
+        from dataclasses import asdict
+        import hashlib
+        import json
+        raw = json.dumps(asdict(self), sort_keys=True, separators=(',', ':'), allow_nan=False)
+        return hashlib.sha256(raw.encode()).hexdigest()
+
+
+@dataclass(frozen=True)
+class VerificationReport:
+    run_id: str
+    manifest_uri: str
+    evidence: tuple[Evidence, ...]
+    needs_reconciliation: bool = False
