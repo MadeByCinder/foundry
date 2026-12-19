@@ -8,11 +8,10 @@ Build a dependable AI coding harness for substantial software projects. Foundry
 owns requirements, orchestration, durable records, and verification decisions;
 an existing coding runtime will own the model/tool loop.
 
-**Next: CLI**, step 6 in `docs/milestone-01.md`. The runtime adapter,
-TaskRunner, local verifier, and VerificationRunner are implemented and tested.
-Read `docs/verification.md`, `docs/runtime.md`, and decisions 0005/0006 first.
-Controller/workspace work was committed as `7b15656`; runtime and verification
-changes remain uncommitted. Preserve this existing implementation.
+**Next up is a live CLI demonstration and milestone evaluation.** Read
+[CLI usage](cli.md), verification.md, runtime.md, and milestone-01.md. The CLI
+tests use a protocol fixture and real subprocess checks. The earlier live model
+experiment covered the runtime separately.
 
 ## Read in this order
 
@@ -38,7 +37,7 @@ changes remain uncommitted. Preserve this existing implementation.
 - Interruptions invalidate ownership. Resume requires a reconciliation reference
   when external outcomes may be uncertain.
 
-**113 tests pass (62 prior + 27 runtime/runner + 24 verification tests).** Tests include storage
+**119 tests pass (62 prior + 27 runtime/runner + 24 verification + 6 CLI tests).** Tests include storage
 recovery after abrupt subprocess exits, concurrent claims and retries, failed
 commits, stale workers, incomplete or outdated evidence, and attempt exhaustion.
 
@@ -54,9 +53,8 @@ standard library only. SQLite uses WAL and synchronous=FULL on local storage.
 
 ## Git and working-tree state
 
-Baseline commit: `7b15656` (`Implement task controller and recoverable local workspaces`).
-The runtime adapter, verifier, runners, tests, smoke script, and documentation updates are
-currently uncommitted. Run `git status --short` for the authoritative list.
+Checkpoint `67ac574` includes runtime and verification. CLI changes follow that
+checkpoint. Run `git status --short` for current changes.
 Do not reset, clean, or assume HEAD contains all completed work.
 
 When staging outside the repository for permissions, copy only intended source
@@ -113,7 +111,7 @@ Do not claim process, credential, filesystem, or network isolation without enfor
   artifacts. Artifact authentication and external reconciliation are not implemented. Controller interrupt does not stop a process; runtime cancellation
   separately requests interruption and shuts down its owned process group.
 - Attempt limits and runtime wait deadlines exist; monetary/token budgets do not.
-  No execution scheduler, general security sandbox, CLI, or
+  No execution scheduler, general security sandbox, or
   end-to-end comparative coding evaluation exists.
 - Physical power loss, disk failure, backups, and distributed deployment are not tested.
 
@@ -137,7 +135,7 @@ original proposal. All other retries refuse inference. Explicit resume requires 
 new attempt ID, terminal saved history, and host reconciliation. Approval requests
 are denied; there is no approval-granting UI.
 
-Next: CLI, then complete the milestone's real
+Complete the milestone's real
 recovery/evidence demonstrations and comparison against the runtime alone.
 See `scripts/probe_codex_runtime.py` for the opt-in model-backed smoke test;
 ordinary tests use subprocess fixtures and make no model calls.
@@ -173,8 +171,7 @@ there is no security sandbox or detached-descendant supervisor. See verification
 ## Suggested next-session prompt
 
 > Continue Foundry in /Users/douglasuretsky/Projects/foundry. Read AGENTS.md and
-> docs/handoff.md, preserving all existing work. Implement the milestone CLI for
-> submit, status, interrupt, resume, and evidence inspection using existing ports
-> and runners. Keep durable artifacts outside disposable workspaces, acceptance
-> pinned before runtime execution, and explicit reconciliation after uncertain
-> effects. Test the integrated flow and update project status.
+> docs/handoff.md, preserving all existing work. Exercise the CLI with a live
+> synthetic coding task and independently inspect the resulting evidence.
+> Evaluate recovery and compare with the same runtime alone under matching
+> conditions. Record limitations and update project status.

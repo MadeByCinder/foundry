@@ -12,7 +12,7 @@ Output: a reviewable code snapshot plus recorded check results and honest task s
 3. **Implemented:** independent local Git workspace provider with content snapshots, restoration, and guarded cleanup. Checkout separation is not a security sandbox; see workspaces.md.
 4. **Implemented locally:** Codex app-server adapter, controller integration, and live lifecycle probes. Detached-process supervision and unattended recovery remain unresolved; see runtime-experiment.md.
 5. **Implemented locally:** pinned check runner, durable run manifests, and controller evidence submission. Trusted subprocess tests cover pass/fail and recovery; see verification.md.
-6. CLI for submit, status, interrupt, resume, and inspect evidence.
+6. **Implemented locally** with submit, status, interrupt, resume, and evidence commands. See [CLI](cli.md).
 
 ## Required demonstrations
 

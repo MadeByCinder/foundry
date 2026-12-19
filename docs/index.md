@@ -2,6 +2,7 @@
 
 | Need | Read |
 | --- | --- |
+| Local commands and recovery | [cli.md](cli.md) |
 | Setup and current capabilities | ../README.md |
 | Agent development rules | ../AGENTS.md |
 | Ownership, trust, and dependency boundaries | architecture.md |

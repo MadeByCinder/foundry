@@ -19,10 +19,14 @@ Updated: 2026-12-12
   bounded subprocess output, content-addressed artifacts/manifests, durable receipts,
   and controller completion/reconciliation gates. See [verification](verification.md).
 
+- The [local CLI](cli.md) runs tasks through verification, supports cross-process
+  interruption and reconciled resume, and validates saved evidence.
+
 ## Verified
 
-113 tests pass on Python 3.13: 62 prior tests, 27 runtime/runner tests, and
-24 verification tests. Verification tests execute real local commands and cover
+119 tests pass on Python 3.13, including six CLI tests using a subprocess
+runtime fixture and real checks. They cover interruption, retry safety, saved
+evidence, and host exit after verification but before controller completion. Verification tests execute real local commands and cover
 passing/failing evidence, input/source drift, artifacts, cleanup failure, bounded
 output, cancellation, concurrency, and refusal to replay after abrupt host exit. The runtime
 suite uses real subprocess protocol fixtures, not model calls. It covers lost
@@ -51,11 +55,10 @@ for unattended recovery. See [runtime contract](runtime.md).
 
 ## Next
 
-Build the CLI for submit, status, interrupt, resume, and evidence inspection.
-Then complete end-to-end milestone evaluations and comparison against the runtime
+Run a live model-backed CLI demonstration and complete end-to-end milestone evaluations and comparison against the runtime
 alone. Strengthen process isolation before unattended execution/recovery.
 
 No general security sandbox, automated external reconciliation, approval-granting
-UI, CLI, deployment, or end-to-end comparative evaluation
+UI, deployment, or end-to-end comparative evaluation
 exists yet. Attempt limits exist; monetary/token budgets do not. Physical disk
 failure and cross-version/platform runtime compatibility are not demonstrated.

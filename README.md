@@ -18,7 +18,9 @@ execution, cancellation, explicit resume, and controller submission to verificat
 Live synthetic-fixture tests ran; see [runtime results](docs/runtime-experiment.md).
 Implemented: pinned local acceptance checks, durable result artifacts/run manifests,
 and controller verification submission. See [verification](docs/verification.md).
-No execution scheduler, general security sandbox, CLI, or deployment exists yet.
+Use the [local CLI](docs/cli.md) to submit, inspect, interrupt, resume, and verify tasks.
+Run `PYTHONPATH=src python3 -m foundry --help` from this checkout.
+No execution scheduler, general security sandbox, or deployment exists yet.
 See [current status](docs/status.md) [event-store semantics](docs/event-store.md), and [controller API](docs/controller.md).
 
 ## Start here
