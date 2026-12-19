@@ -16,7 +16,7 @@ Output: a reviewable code snapshot plus recorded check results and honest task s
 
 ## Required demonstrations
 
-- Complete a small real coding task and verify the resulting snapshot.
+- Demonstrated a live coding task on a synthetic interval bug and verified the resulting snapshot. See [CLI results](cli.md#live-demonstration).
 - A failed or skipped required check prevents verified completion.
 - Missing check evidence prevents completion even if other checks pass.
 - Changing source or acceptance criteria invalidates incompatible evidence.

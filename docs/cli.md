@@ -83,3 +83,34 @@ Successful commands print JSON. Submit and resume return 0 for completion and 1
 for a returned incomplete state. Errors including uncertain runtime failures return
 2 and report diagnostics on stderr. Inspect status after a failure. Ctrl-C returns
 130 when handled directly by the CLI.
+
+## Live demonstration
+
+At commit `48c0814`, Codex CLI 0.179.0-alpha.5.1 with gpt-6-astra fixed a
+synthetic Python interval merge function in one attempt. Both host checks failed
+on the original fixture. The model sorted inputs, merged touching intervals,
+and retained the larger endpoint when intervals overlapped. Both pinned checks
+passed on fresh restorations and the controller recorded completed at revision 4.
+
+The audit reopened status and evidence in separate processes, compared result
+references, checked the original Git repository was clean, and restored the
+submitted snapshot again. It computed the expected union from covered integer
+points for every ordered sequence of zero to three intervals with endpoints
+from -2 through 3. All 3,616 cases passed. This covers a finite input domain
+and one model run. It does not establish comparative performance or crash safety.
+
+- Source snapshot `2de86192ddf7a4bb09c023adcef229028741db3e1458104f9e7d9675047dd133`
+- Manifest `sha256:571d901579268e8d277f0badb8343270bd40a84133d84b92e8a4a3ae49e64788`
+
+To reproduce, choose a new directory outside Git. The submit command uses
+the host login for live inference. Review the generated code before executing
+the independent audit, which runs the restored Python file locally.
+
+```sh
+export PYTHONPATH=src
+demo_root="$HOME/foundry-interval-demo"
+python3 scripts/probe_cli.py prepare "$demo_root"
+python3 -m foundry --root "$demo_root/state" submit ranges "$demo_root/task.json"
+python3 -m foundry --root "$demo_root/state" evidence ranges
+python3 scripts/probe_cli.py audit "$demo_root"
+```

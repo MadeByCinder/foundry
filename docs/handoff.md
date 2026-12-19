@@ -8,10 +8,10 @@ Build a dependable AI coding harness for substantial software projects. Foundry
 owns requirements, orchestration, durable records, and verification decisions;
 an existing coding runtime will own the model/tool loop.
 
-**Next up is a live CLI demonstration and milestone evaluation.** Read
+**Next up is recovery evaluation and a matched runtime comparison.** Read
 [CLI usage](cli.md), verification.md, runtime.md, and milestone-01.md. The CLI
-tests use a protocol fixture and real subprocess checks. The earlier live model
-experiment covered the runtime separately.
+tests use a protocol fixture and real subprocess checks. A separate live CLI run completed in one attempt and passed
+3,616 independent cases. See docs/cli.md for the procedure and identifiers.
 
 ## Read in this order
 
@@ -53,8 +53,7 @@ standard library only. SQLite uses WAL and synchronous=FULL on local storage.
 
 ## Git and working-tree state
 
-Checkpoint `67ac574` includes runtime and verification. CLI changes follow that
-checkpoint. Run `git status --short` for current changes.
+Checkpoint `67ac574` includes runtime and verification. CLI changes were committed as `48c0814`. Run `git status --short` for current changes.
 Do not reset, clean, or assume HEAD contains all completed work.
 
 When staging outside the repository for permissions, copy only intended source
@@ -165,13 +164,13 @@ retains workspaces, and skips subsequent checks. Unfinished runs refuse replay.
 The 24 verification tests use real subprocesses, including an abrupt host exit
 after an external effect. They do not call a model. The earlier live smoke script
 still stops at verification and is historical evidence for runtime integration;
-a complete model-to-verifier CLI demonstration is next. Local checks are trusted:
+the separate CLI demonstration reached verified completion. Local checks are trusted:
 there is no security sandbox or detached-descendant supervisor. See verification.md.
 
 ## Suggested next-session prompt
 
 > Continue Foundry in /Users/douglasuretsky/Projects/foundry. Read AGENTS.md and
-> docs/handoff.md, preserving all existing work. Exercise the CLI with a live
-> synthetic coding task and independently inspect the resulting evidence.
+> docs/handoff.md, preserving all existing work. Review the live CLI demonstration
+> in docs/cli.md and scripts/probe_cli.py.
 > Evaluate recovery and compare with the same runtime alone under matching
 > conditions. Record limitations and update project status.

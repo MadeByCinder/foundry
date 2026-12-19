@@ -45,6 +45,11 @@ workspace-write behavior were exercised. The adapter/controller smoke test fixed
 a synthetic bug, captured and restored its snapshot, and passed a host assertion.
 The controller remained in verification. See [experiment results](runtime-experiment.md).
 
+The [live CLI demonstration](cli.md#live-demonstration) at `48c0814` completed
+in one attempt with gpt-6-astra and Codex CLI 0.179.0-alpha.5.1. Both checks
+failed before the fix and passed on the submitted snapshot. An independent
+audit of a fresh restore passed 3,616 cases. The source repository stayed clean.
+
 ## Important recovery finding
 
 Forced app-server disconnection allowed an already-started tool to complete a
@@ -55,8 +60,7 @@ for unattended recovery. See [runtime contract](runtime.md).
 
 ## Next
 
-Run a live model-backed CLI demonstration and complete end-to-end milestone evaluations and comparison against the runtime
-alone. Strengthen process isolation before unattended execution/recovery.
+Complete recovery demonstrations and the matched comparison against the runtime alone. Strengthen process isolation before unattended execution/recovery.
 
 No general security sandbox, automated external reconciliation, approval-granting
 UI, deployment, or end-to-end comparative evaluation

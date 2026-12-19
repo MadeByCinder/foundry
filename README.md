@@ -41,8 +41,8 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
 Compilation checks syntax only. Tests cover contracts, concurrent event writes,
-retry conflicts, runtime protocol faults, and abrupt-process recovery. The live
-smoke test checks one restored source snapshot; the full milestone is not complete.
+retry conflicts, runtime protocol faults, and abrupt-process recovery. The [live CLI demonstration](docs/cli.md#live-demonstration) completed a synthetic
+coding task and independently checked the restored snapshot. Milestone evaluation continues.
 On this Mac, `/opt/homebrew/bin/python3.13` is the validated interpreter; the system
 `python3` resolves to 3.9 and does not satisfy this project's minimum version.
 Packaging configuration is provided for future editable installs.
