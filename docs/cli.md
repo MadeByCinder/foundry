@@ -114,3 +114,41 @@ python3 -m foundry --root "$demo_root/state" submit ranges "$demo_root/task.json
 python3 -m foundry --root "$demo_root/state" evidence ranges
 python3 scripts/probe_cli.py audit "$demo_root"
 ```
+
+## Live crash recovery
+
+At commit `85b1a28`, a fresh copy of the interval fixture failed both baseline
+checks. A separate observer launched the CLI with Codex 0.179.0-alpha.5.1
+and gpt-6-astra. It waited for the first change to intervals.py while the
+runtime state was running, then sent SIGKILL only to its own Foundry child.
+The worker exited with signal 9. The host and SQLite storage stayed online.
+
+A new CLI process saw revision 2 still running, with no submitted snapshot or
+verification receipt. The checkout retained the edit. An operator issued
+`interrupt`, producing blocked revision 3. A plain `resume` exited 2 because
+the reconciliation reference was missing. The rejected command consumed no attempt.
+
+The observer tracked the worker, app-server, code execution host and shell.
+No tracked processes or corresponding child process groups remained at three
+subsequent samples. A later process check and an open-file scan of the checkout
+also found none. Saved history showed an interrupted turn and an unloaded
+thread. The operator reviewed the diff and confirmed only intervals.py changed,
+with the same digest observed at the crash. These checks were specific to a
+local fixture without intended external effects. Detached processes can evade
+observation. A saved interrupted turn alone cannot establish safe recovery.
+
+After recording that review outside Git, the operator ran
+`resume ranges --continue-thread --reconciliation-ref <review-file>` with the
+same state root. Task history recorded pending, running, verification, and
+completed at revisions 4 through 7. The second attempt used the same workspace
+and thread with a distinct turn. The final edit matched the bytes observed at
+the crash. Attempt one had no verification events. Attempt two recorded one
+execution of each pinned check and both passed. The original repository was
+clean and the independent restore passed all 3,616 cases.
+
+- Snapshot `2de86192ddf7a4bb09c023adcef229028741db3e1458104f9e7d9675047dd133`
+- Manifest `sha256:0e8d0d3beafd3190dcbdfccc306a85aedb5b5d899d6ca26243dabf1f16b2a415`
+
+This demonstrates operator-assisted recovery from a CLI process crash.
+Automatic orphan detection, independent validation of reconciliation references,
+and recovery after power loss remain unproven.

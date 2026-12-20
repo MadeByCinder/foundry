@@ -50,6 +50,11 @@ in one attempt with gpt-6-astra and Codex CLI 0.179.0-alpha.5.1. Both checks
 failed before the fix and passed on the submitted snapshot. An independent
 audit of a fresh restore passed 3,616 cases. The source repository stayed clean.
 
+A [live worker crash](cli.md#live-crash-recovery) at `85b1a28` preserved the
+edit and event history. After operator reconciliation the same Codex thread
+finished on attempt two. Both checks and 3,616 independent cases passed.
+Status remained running until an operator interrupted the orphaned attempt.
+
 ## Important recovery finding
 
 Forced app-server disconnection allowed an already-started tool to complete a
@@ -60,7 +65,7 @@ for unattended recovery. See [runtime contract](runtime.md).
 
 ## Next
 
-Complete recovery demonstrations and the matched comparison against the runtime alone. Strengthen process isolation before unattended execution/recovery.
+Compare the same task and budget against the runtime alone. Strengthen process isolation before unattended execution/recovery.
 
 No general security sandbox, automated external reconciliation, approval-granting
 UI, deployment, or end-to-end comparative evaluation

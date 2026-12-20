@@ -20,7 +20,7 @@ Output: a reviewable code snapshot plus recorded check results and honest task s
 - A failed or skipped required check prevents verified completion.
 - Missing check evidence prevents completion even if other checks pass.
 - Changing source or acceptance criteria invalidates incompatible evidence.
-- Kill and restart the controller; retained work and events remain available.
+- Demonstrated [live CLI worker recovery](cli.md#live-crash-recovery) with the original edit and task events intact after SIGKILL.
 - An operation with an uncertain outcome is reconciled before being repeated.
 - Exhausting retries or budget produces an explicit incomplete result.
 - Compare against the same runtime without Foundry using the same task and budget.

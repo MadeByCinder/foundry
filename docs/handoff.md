@@ -8,7 +8,9 @@ Build a dependable AI coding harness for substantial software projects. Foundry
 owns requirements, orchestration, durable records, and verification decisions;
 an existing coding runtime will own the model/tool loop.
 
-**Next up is recovery evaluation and a matched runtime comparison.** Read
+**Next up is a matched runtime comparison.** The [live crash experiment](cli.md#live-crash-recovery)
+at `85b1a28` reached verified completion after explicit operator reconciliation.
+A dead worker still appears running until interrupted. Read
 [CLI usage](cli.md), verification.md, runtime.md, and milestone-01.md. The CLI
 tests use a protocol fixture and real subprocess checks. A separate live CLI run completed in one attempt and passed
 3,616 independent cases. See docs/cli.md for the procedure and identifiers.
@@ -134,8 +136,7 @@ original proposal. All other retries refuse inference. Explicit resume requires 
 new attempt ID, terminal saved history, and host reconciliation. Approval requests
 are denied; there is no approval-granting UI.
 
-Complete the milestone's real
-recovery/evidence demonstrations and comparison against the runtime alone.
+Compare the same coding task against the runtime alone under a matched budget.
 See `scripts/probe_codex_runtime.py` for the opt-in model-backed smoke test;
 ordinary tests use subprocess fixtures and make no model calls.
 
@@ -172,5 +173,5 @@ there is no security sandbox or detached-descendant supervisor. See verification
 > Continue Foundry in /Users/douglasuretsky/Projects/foundry. Read AGENTS.md and
 > docs/handoff.md, preserving all existing work. Review the live CLI demonstration
 > in docs/cli.md and scripts/probe_cli.py.
-> Evaluate recovery and compare with the same runtime alone under matching
+> Review the worker recovery results and compare with the runtime alone under matching
 > conditions. Record limitations and update project status.
