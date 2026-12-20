@@ -1,0 +1,4 @@
+interface:
+  display_name: "Check Understanding"
+  short_description: "Test understanding with one new scenario at a time"
+  default_prompt: "Use $check-understanding for this task. Check my understanding of this approach with a short scenario."

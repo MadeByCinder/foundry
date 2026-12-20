@@ -1,0 +1,4 @@
+interface:
+  display_name: "Walk Me Through"
+  short_description: "Explain a difficult approach with a worked example"
+  default_prompt: "Use $walk-me-through for this task. Walk me through this approach using one concrete example."

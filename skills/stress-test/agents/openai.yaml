@@ -1,0 +1,4 @@
+interface:
+  display_name: "Stress Test"
+  short_description: "Find the assumption that would change a recommendation"
+  default_prompt: "Use $stress-test for this task. Stress test this recommendation and show when it stops making sense."

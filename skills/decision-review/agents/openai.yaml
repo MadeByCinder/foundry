@@ -1,0 +1,4 @@
+interface:
+  display_name: "Decision Review"
+  short_description: "Compare credible options against the decision that matters"
+  default_prompt: "Use $decision-review for this task. Compare the strongest options for my goal and recommend one with evidence."

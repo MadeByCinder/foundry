@@ -1,0 +1,4 @@
+interface:
+  display_name: "Brief Me"
+  short_description: "Summarize outcomes, decisions and material changes"
+  default_prompt: "Use $brief-me for this task. Brief me on this work and identify the one source worth checking first."

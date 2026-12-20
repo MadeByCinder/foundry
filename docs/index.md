@@ -32,3 +32,5 @@ identified as implemented in README.md.
 - [Comparative benchmarks and pilot results](benchmarks.md)
 
 See the [inventory service benchmark](inventory-benchmark.md) for multi-module coding and recovery trials.
+
+- [Human Comprehension & Decision Support workstream](comprehension/README.md)
