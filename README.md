@@ -20,7 +20,8 @@ Implemented: pinned local acceptance checks, durable result artifacts/run manife
 and controller verification submission. See [verification](docs/verification.md).
 Use the [local CLI](docs/cli.md) to submit, inspect, interrupt, resume, and verify tasks.
 Run `PYTHONPATH=src python3 -m foundry --help` from this checkout.
-No execution scheduler, general security sandbox, or deployment exists yet.
+Use [project orchestration](docs/milestone-02.md) to run dependent tasks serially,
+inspect evidence and recheck the combined source. No general security sandbox or deployment exists.
 See [current status](docs/status.md) [event-store semantics](docs/event-store.md), and [controller API](docs/controller.md).
 
 ## Start here

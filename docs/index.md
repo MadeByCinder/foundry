@@ -34,3 +34,6 @@ identified as implemented in README.md.
 See the [inventory service benchmark](inventory-benchmark.md) for multi-module coding and recovery trials.
 
 - [Human Comprehension & Decision Support workstream](comprehension/README.md)
+
+- [Milestone 02 project CLI and live results](milestone-02.md)
+- [Serial project execution decision](decisions/0008-serial-projects.md)

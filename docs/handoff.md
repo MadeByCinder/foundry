@@ -2,13 +2,21 @@
 
 Prepared December 12, 2026. Start the next session in `/Users/douglasuretsky/Projects/foundry`.
 
+## Current project work
+
+GitHub checkpoint 9f3228b includes the inventory study and decision-support skills.
+The project CLI follows that checkpoint. Read [Milestone 02](milestone-02.md)
+and decision 0008. The two-step live demonstration recovered from a timeout
+after review. Run project brief for a concise evidence view. Keep the plan
+immutable and preserve the final cumulative verification gate.
+
 ## Objective and next action
 
 Build a dependable AI coding harness for substantial software projects. Foundry
 owns requirements, orchestration, durable records, and verification decisions;
 an existing coding runtime will own the model/tool loop.
 
-**The next evaluation should repeat the inventory service workload across seeds and schedules.**
+**Evaluate larger project graphs and cumulative verification costs next.**
 See [the live inventory study](inventory-benchmark.md) for scope and results. The
 [matched pilot](benchmarks.md) completed five pairs and a separate crash pair.
 Both paths passed all five. The framework adds optional model pinning and
@@ -45,7 +53,7 @@ tests use a protocol fixture and real subprocess checks. A separate live CLI run
 - Interruptions invalidate ownership. Resume requires a reconciliation reference
   when external outcomes may be uncertain.
 
-**125 tests pass (62 prior + 27 runtime/runner + 24 verification + 9 CLI + 3 benchmark tests).** Tests include storage
+**132 tests pass (62 prior + 27 runtime/runner + 24 verification + 9 CLI + 3 benchmark + 7 project tests).** Tests include storage
 recovery after abrupt subprocess exits, concurrent claims and retries, failed
 commits, stale workers, incomplete or outdated evidence, and attempt exhaustion.
 
@@ -118,7 +126,7 @@ Do not claim process, credential, filesystem, or network isolation without enfor
   artifacts. Artifact authentication and external reconciliation are not implemented. Controller interrupt does not stop a process; runtime cancellation
   separately requests interruption and shuts down its owned process group.
 - Attempt limits and runtime wait deadlines exist; monetary/token budgets do not.
-  No execution scheduler or general security sandbox exists.
+  Project scheduling is serial. No general security sandbox exists.
 - Physical power loss, disk failure, backups, and distributed deployment are not tested.
 
 ## Runtime integration and remaining order
@@ -175,6 +183,6 @@ there is no security sandbox or detached-descendant supervisor. See verification
 
 ## Suggested next-session prompt
 
-> Review docs/inventory-benchmark.md. Extend coverage with balanced repeated
-> trials and harder failure cases. Preserve
-> the existing recovery gates and keep generated artifacts outside Git.
+> Read AGENTS.md, docs/handoff.md and docs/milestone-02.md. Preserve existing
+> changes. Evaluate a larger dependency graph, recovery between tasks and
+> cumulative check costs before changing execution policy.

@@ -22,9 +22,14 @@ Updated: 2026-12-19
 - The [local CLI](cli.md) runs tasks through verification, supports cross-process
   interruption and reconciled resume, and validates saved evidence.
 
+- [Local project orchestration](milestone-02.md) pins requirements, executes dependent
+  tasks serially and rechecks all earlier contracts on the final snapshot.
+  The live two-step demonstration recovered from a timeout after explicit review.
+  A separate restore passed 10,001 signed total comparisons.
+
 ## Verified
 
-125 tests pass on Python 3.13, including nine CLI tests using a subprocess
+132 tests pass on Python 3.13, including nine CLI tests using a subprocess
 runtime fixture and real checks. They cover interruption, retry safety, saved
 evidence, and host exit after verification but before controller completion. Verification tests execute real local commands and cover
 passing/failing evidence, input/source drift, artifacts, cleanup failure, bounded
@@ -78,7 +83,7 @@ multi-line orders, transaction races, CLI compatibility, and matched restart tri
 
 ## Next
 
-Repeat with larger tasks and balanced ordering. Strengthen process isolation before unattended execution/recovery.
+Evaluate larger dependency graphs and the cost of repeated checks. Strengthen process isolation before unattended execution/recovery.
 
 No general security sandbox, automated external reconciliation, approval-granting
 UI or deployment

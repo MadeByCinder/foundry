@@ -32,9 +32,9 @@ Compare similar tasks with and without the brief. Record review time, clarificat
 - **Changed assumptions.** Twelve manual reports take 30 minutes each. Automation takes four hours to set up and 17 minutes per review. At equal quality, manual work saves 84 minutes overall. The tie occurs at 10 minutes per review.
 - **Output constraints.** A JSON-only request should return valid JSON without an added briefing. A request to explain a concept should avoid an unsolicited quiz.
 
-## Next milestone · Evidence-backed run briefings
+## Evidence-backed run briefings
 
-Build a read-only view from controller status, requirement version, snapshot, check outcomes and artifact references. Show unresolved effects and missing evidence first. Preserve the original evidence for inspection. No runtime integration or change to completion gates is included in the first release.
+The [project CLI](../milestone-02.md) now provides a read-only project brief with outstanding checks, reconciliation needs, requirement version, verified snapshot and manifest. Project status retains the full task evidence. The portable communication skills remain independent of the controller.
 
 ## Research behind the design
 

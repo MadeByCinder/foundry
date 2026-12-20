@@ -14,6 +14,8 @@ from uuid import uuid4
 from .contracts import CheckSpec, SessionEvent, TaskSpec
 from .orchestration import TaskController, TaskRunner, TaskStatus, VerificationRunner
 from .persistence import SQLiteSessionStore
+from .project_cli import add_commands, dispatch_project
+from .orchestration.project import PREFIX
 from .runtimes import CodexRuntime, codex_command
 from .verification import ArtifactStore, LocalVerifier, pin_check
 from .workspaces import LocalWorkspaceProvider
@@ -146,12 +148,19 @@ def dispatch(args):
     root = args.root.expanduser().resolve()
     if any((parent / '.git').exists() for parent in (root, *root.parents)):
         raise ValueError('Choose a state directory outside Git repositories')
+    creating = args.action == 'project' and args.operation == 'create'
+    if args.action == 'project':
+        args.task_id = args.project_id
+    elif args.task_id.startswith(PREFIX) and args.action in ('submit', 'resume'):
+        raise ValueError('Use project run to advance project tasks')
     if not args.task_id.strip():
         raise ValueError('Task ID is required')
-    if args.action != 'submit' and not (root / 'events.db').is_file():
+    if not creating and args.action != 'submit' and not (root / 'events.db').is_file():
         raise ValueError('No Foundry state at this root')
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     store = SQLiteSessionStore(root / 'events.db')
+    if args.action == 'project':
+        return dispatch_project(args, root, store, _execute)
     controller = TaskController(store)
     if args.action in ('status', 'evidence'):
         inspect_idle(root, controller, args.task_id)
@@ -200,6 +209,7 @@ def main(argv=None):
             command.add_argument('--continue-thread', action='store_true')
         elif name == 'evidence':
             command.add_argument('--attempt', type=int)
+    add_commands(commands)
     args = parser.parse_args(argv)
     try:
         result = dispatch(args)
@@ -210,6 +220,8 @@ def main(argv=None):
         print('Interrupted. Inspect task status before resuming.', file=sys.stderr)
         return 130
     print(json.dumps(result, indent=2))
+    if args.action == 'project' and args.operation == 'run' and result['status'] == 'blocked':
+        return 1
     if args.action in ('submit', 'resume') and result['status'] != 'completed':
         return 1
     return 0

@@ -61,7 +61,8 @@ Independent evaluator roles need not mean simultaneous agents. Use deterministic
 checks first and calibrated model judgment where necessary. Pin acceptance criteria
 before execution; changes are explicit revisions, not an easier route to passing.
 
-Later, an integration queue will recheck combined changes against the current base.
+The [project runner](milestone-02.md) restores the verified predecessor and
+reruns cumulative checks on each candidate. Parallel integration remains future work.
 Individual branch success does not imply project integration success.
 
 ## Trust
