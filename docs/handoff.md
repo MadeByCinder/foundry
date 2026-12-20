@@ -8,7 +8,8 @@ Build a dependable AI coding harness for substantial software projects. Foundry
 owns requirements, orchestration, durable records, and verification decisions;
 an existing coding runtime will own the model/tool loop.
 
-**Next up is a larger repeated evaluation and stronger isolation.** The
+**The next evaluation should repeat the inventory service workload across seeds and schedules.**
+See [the live inventory study](inventory-benchmark.md) for scope and results. The
 [matched pilot](benchmarks.md) completed five pairs and a separate crash pair.
 Both paths passed all five. The framework adds optional model pinning and
 numeric token usage events. Benchmark directories stay outside the repository. The [live crash experiment](cli.md#live-crash-recovery)
@@ -44,7 +45,7 @@ tests use a protocol fixture and real subprocess checks. A separate live CLI run
 - Interruptions invalidate ownership. Resume requires a reconciliation reference
   when external outcomes may be uncertain.
 
-**124 tests pass (62 prior + 27 runtime/runner + 24 verification + 9 CLI + 2 benchmark tests).** Tests include storage
+**125 tests pass (62 prior + 27 runtime/runner + 24 verification + 9 CLI + 3 benchmark tests).** Tests include storage
 recovery after abrupt subprocess exits, concurrent claims and retries, failed
 commits, stale workers, incomplete or outdated evidence, and attempt exhaustion.
 
@@ -117,8 +118,7 @@ Do not claim process, credential, filesystem, or network isolation without enfor
   artifacts. Artifact authentication and external reconciliation are not implemented. Controller interrupt does not stop a process; runtime cancellation
   separately requests interruption and shuts down its owned process group.
 - Attempt limits and runtime wait deadlines exist; monetary/token budgets do not.
-  No execution scheduler, general security sandbox, or
-  end-to-end comparative coding evaluation exists.
+  No execution scheduler or general security sandbox exists.
 - Physical power loss, disk failure, backups, and distributed deployment are not tested.
 
 ## Runtime integration and remaining order
@@ -175,6 +175,6 @@ there is no security sandbox or detached-descendant supervisor. See verification
 
 ## Suggested next-session prompt
 
-> Review the matched pilot in docs/benchmarks.md. Design a larger repeated
-> evaluation with balanced order and meaningful regression risks. Preserve
+> Review docs/inventory-benchmark.md. Extend coverage with balanced repeated
+> trials and harder failure cases. Preserve
 > the existing recovery gates and keep generated artifacts outside Git.

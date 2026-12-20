@@ -28,6 +28,7 @@ See [current status](docs/status.md) [event-store semantics](docs/event-store.md
 - [Agent instructions](AGENTS.md)
 - [Documentation map](docs/index.md)
 - [Architecture](docs/architecture.md)
+- [Inventory service benchmark and recovery trials](docs/inventory-benchmark.md)
 - [Matched Codex benchmarks and pilot results](docs/benchmarks.md)
 - [First milestone](docs/milestone-01.md)
 - [Research and design rationale](docs/research.md)

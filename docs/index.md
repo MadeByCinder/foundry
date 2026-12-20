@@ -30,3 +30,5 @@ identified as implemented in README.md.
 - [Local verification decision](decisions/0006-local-verification.md)
 
 - [Comparative benchmarks and pilot results](benchmarks.md)
+
+See the [inventory service benchmark](inventory-benchmark.md) for multi-module coding and recovery trials.

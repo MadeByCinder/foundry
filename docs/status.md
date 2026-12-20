@@ -24,7 +24,7 @@ Updated: 2026-12-19
 
 ## Verified
 
-124 tests pass on Python 3.13, including nine CLI tests using a subprocess
+125 tests pass on Python 3.13, including nine CLI tests using a subprocess
 runtime fixture and real checks. They cover interruption, retry safety, saved
 evidence, and host exit after verification but before controller completion. Verification tests execute real local commands and cover
 passing/failing evidence, input/source drift, artifacts, cleanup failure, bounded
@@ -72,6 +72,9 @@ The [matched pilot](benchmarks.md) used gpt-6.3-astra on five synthetic tasks
 and a separate crash pair. Both paths passed all five shared checks. Foundry
 cleared old evidence on revision and blocked the killed attempt. The pilot
 cannot establish a speed, cost or quality advantage.
+
+The [inventory benchmark](inventory-benchmark.md) adds a legacy database upgrade,
+multi-line orders, transaction races, CLI compatibility, and matched restart trials.
 
 ## Next
 

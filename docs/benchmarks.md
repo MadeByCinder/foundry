@@ -118,3 +118,5 @@ at the five-second sample. Foundry recorded blocked with reconciliation required
 one attempt and no evidence. The direct client had no task controller. This
 compares automatic recording of interruption only. It does not measure Codex's
 native session recovery, prove all descendants stopped or time a full restart.
+
+See the [inventory service benchmark](inventory-benchmark.md) for multi-module coding and recovery trials.
