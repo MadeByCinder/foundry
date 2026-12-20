@@ -1,4 +1,9 @@
-# Foundry
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/foundry-dark.svg">
+    <img src="assets/foundry.svg" alt="Foundry" width="280">
+  </picture>
+</h1>
 
 Foundry is a project orchestration layer for AI-assisted software development.
 It connects requirements to implementation tasks and revision-specific evidence,
