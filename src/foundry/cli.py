@@ -3,7 +3,6 @@
 import argparse
 from dataclasses import asdict
 import fcntl
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -18,6 +17,7 @@ from .persistence import SQLiteSessionStore
 from .runtimes import CodexRuntime, codex_command
 from .verification import ArtifactStore, LocalVerifier, pin_check
 from .workspaces import LocalWorkspaceProvider
+from .worker_monitor import detect_orphan, inspect_idle, lock_path, monitor
 
 
 def _launcher():
@@ -128,10 +128,11 @@ def _execute(args, store, controller, workspaces, verifier):
     token = f'attempt-{state.attempts + 1}'
     session = _session(task_id, state.attempts + 1)
     cancellation = Ownership(controller, task_id, token)
-    TaskRunner(controller, runtime).run(task_id, workspace, command_id=token,
-        worker_id='local-cli', cancellation=cancellation, previous_session_id=previous)
-    return VerificationRunner(controller, verifier).run(task_id, checks=checks,
-        run_id=session, runtime_session_id=session, cancellation=cancellation)
+    with monitor(store.path.parent, task_id, state.attempts + 1):
+        TaskRunner(controller, runtime).run(task_id, workspace, command_id=token,
+            worker_id='local-cli', cancellation=cancellation, previous_session_id=previous)
+        return VerificationRunner(controller, verifier).run(task_id, checks=checks,
+            run_id=session, runtime_session_id=session, cancellation=cancellation)
 
 
 def dispatch(args):
@@ -145,6 +146,8 @@ def dispatch(args):
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     store = SQLiteSessionStore(root / 'events.db')
     controller = TaskController(store)
+    if args.action in ('status', 'evidence'):
+        inspect_idle(root, controller, args.task_id)
     if args.action == 'status':
         result = asdict(controller.get(args.task_id))
         rows = store.read('foundry.cli/' + args.task_id)
@@ -159,12 +162,12 @@ def dispatch(args):
     verifier = LocalVerifier(store, workspaces, ArtifactStore(root / 'artifacts'))
     if args.action == 'evidence':
         return _evidence(store, verifier, controller.get(args.task_id), args.attempt)
-    lock = hashlib.sha256(args.task_id.encode()).hexdigest() + '.lock'
-    with (root / lock).open('a+b') as stream:
+    with lock_path(root, args.task_id).open('a+b') as stream:
         try:
             fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise ValueError('A worker is still active for this task') from None
+        detect_orphan(controller, args.task_id)
         return asdict(_execute(args, store, controller, workspaces, verifier))
 
 

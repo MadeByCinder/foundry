@@ -10,7 +10,9 @@ an existing coding runtime will own the model/tool loop.
 
 **Next up is a matched runtime comparison.** The [live crash experiment](cli.md#live-crash-recovery)
 at `85b1a28` reached verified completion after explicit operator reconciliation.
-A dead worker still appears running until interrupted. Read
+The follow-up [worker monitor](cli.md#automatic-orphan-detection) automatically
+blocked a killed live CLI worker before any status command. Operator reconciliation
+is still required. The checkpoint before implementation was `c4f9c47`. Read
 [CLI usage](cli.md), verification.md, runtime.md, and milestone-01.md. The CLI
 tests use a protocol fixture and real subprocess checks. A separate live CLI run completed in one attempt and passed
 3,616 independent cases. See docs/cli.md for the procedure and identifiers.
@@ -39,7 +41,7 @@ tests use a protocol fixture and real subprocess checks. A separate live CLI run
 - Interruptions invalidate ownership. Resume requires a reconciliation reference
   when external outcomes may be uncertain.
 
-**119 tests pass (62 prior + 27 runtime/runner + 24 verification + 6 CLI tests).** Tests include storage
+**122 tests pass (62 prior + 27 runtime/runner + 24 verification + 9 CLI tests).** Tests include storage
 recovery after abrupt subprocess exits, concurrent claims and retries, failed
 commits, stale workers, incomplete or outdated evidence, and attempt exhaustion.
 

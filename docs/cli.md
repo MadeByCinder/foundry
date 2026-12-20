@@ -67,8 +67,9 @@ Resume starts a new attempt in the retained workspace using saved checks. It
 starts a fresh runtime thread by default. Add `--continue-thread` with a reference
 to inspect and continue the preceding saved thread. Ordinary failed checks allow
 a new attempt without a reference. The original attempt limit still applies.
-If a worker died in running or unfinished verification state, interrupt the
-orphaned attempt and reconcile before resuming. If verification finished durably
+If a worker dies during running or unfinished verification, Foundry automatically
+blocks the attempt and requires reconciliation. Check status and review any
+surviving processes and effects before resuming. If verification finished durably
 before the controller accepted its results, resume applies the validated receipt
 without repeating inference or checks. Pending tasks can resume before launch.
 
@@ -150,5 +151,28 @@ clean and the independent restore passed all 3,616 cases.
 - Manifest `sha256:0e8d0d3beafd3190dcbdfccc306a85aedb5b5d899d6ca26243dabf1f16b2a415`
 
 This demonstrates operator-assisted recovery from a CLI process crash.
-Automatic orphan detection, independent validation of reconciliation references,
-and recovery after power loss remain unproven.
+The following experiment added automatic orphan detection. Independent
+validation of reconciliation references and power-loss recovery remain unproven.
+
+## Automatic orphan detection
+
+Before each local CLI claim, a separate monitor starts in its own process session.
+An unexpected end of its pipe signals worker exit. The monitor acquires the same
+exclusive task lock, reloads the controller state and checks the attempt identity
+before recording an interrupt. This revokes ownership, retains the workspace and
+requires operator reconciliation. A finished verification receipt remains available
+for explicit resume without repeating the checks.
+
+If both processes die, status, evidence, submit and resume also check for abandoned
+work under the same lock. Consequently status and evidence can record a recovery
+transition. An active worker keeps the lock even during a slow or stalled command.
+The monitor does not use elapsed time or saved PIDs, kill descendants, clean up
+workspaces, retry actions or certify that external effects have stopped. Keep the
+state directory and its lock files intact on a local POSIX filesystem.
+
+In a fresh live run of the same interval task, the observer killed the CLI worker
+after the first edit. A direct SQLite read before any subsequent CLI invocation
+confirmed revision 3 was blocked with command ID `attempt-1/orphan-2`. Ownership
+was clear, reconciliation was required, the edit digest was unchanged, and there
+was no snapshot, verification event or second attempt. The probe stopped there
+to test the automatic boundary. The earlier experiment covered manual continuation.

@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-12
+Updated: 2026-12-19
 
 ## Implemented
 
@@ -24,7 +24,7 @@ Updated: 2026-12-12
 
 ## Verified
 
-119 tests pass on Python 3.13, including six CLI tests using a subprocess
+122 tests pass on Python 3.13, including nine CLI tests using a subprocess
 runtime fixture and real checks. They cover interruption, retry safety, saved
 evidence, and host exit after verification but before controller completion. Verification tests execute real local commands and cover
 passing/failing evidence, input/source drift, artifacts, cleanup failure, bounded
@@ -53,7 +53,10 @@ audit of a fresh restore passed 3,616 cases. The source repository stayed clean.
 A [live worker crash](cli.md#live-crash-recovery) at `85b1a28` preserved the
 edit and event history. After operator reconciliation the same Codex thread
 finished on attempt two. Both checks and 3,616 independent cases passed.
-Status remained running until an operator interrupted the orphaned attempt.
+That run required a manual interrupt. With [automatic detection](cli.md#automatic-orphan-detection),
+a subsequent live SIGKILL produced a blocked task before any CLI polling. Tests
+also cover an unfinished check after an external effect and loss of the monitor.
+The worker monitor requires reconciliation and never restarts work on its own.
 
 ## Important recovery finding
 

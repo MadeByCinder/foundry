@@ -145,3 +145,83 @@ raise SystemExit(main())
         self.assertEqual(self.invoke('status', 'task')['status'], 'verification')
         self.assertEqual(self.invoke('resume', 'task')['status'], 'completed')
         self.assertEqual(counter.read_text(), 'x')
+
+    def wait_for_block_without_cli(self):
+        # Read SQLite directly so a status command cannot mask monitor failure.
+        from foundry.orchestration import TaskController, TaskStatus
+        from foundry.persistence import SQLiteSessionStore
+
+        controller = TaskController(SQLiteSessionStore(self.root / 'events.db'))
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            state = controller.get('task')
+            if state.status == TaskStatus.BLOCKED:
+                self.assertTrue(state.needs_reconciliation)
+                self.assertIsNone(state.owner_token)
+                self.assertEqual(state.attempts, 1)
+                return state
+            time.sleep(.03)
+        self.fail('No automatic orphan transition')
+
+    def test_killed_worker_is_blocked_without_cli_polling(self):
+        with subprocess.Popen([*self.cmd, 'submit', 'task', self.file],
+                              env=dict(self.env, FIXTURE_MODE='wait-cancel'),
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as worker:
+            try:
+                deadline = time.monotonic() + 8
+                while not any('turn/start' in p.read_text() for p in self.root.rglob('calls.jsonl')):
+                    if worker.poll() is not None or time.monotonic() >= deadline:
+                        self.fail('Worker failed to reach active turn')
+                    time.sleep(.03)
+                before = self.invoke('status', 'task')
+                self.assertEqual(before['status'], 'running')
+            finally:
+                worker.kill()
+                worker.wait(timeout=5)
+        state = self.wait_for_block_without_cli()
+        self.assertIn('Orphaned CLI worker during running', state.reason)
+        self.assertEqual(state.revision, before['revision'] + 1)
+        self.invoke('resume', 'task', code=2)
+        self.assertEqual(self.invoke('submit', 'task', self.file, code=1)['revision'], state.revision)
+        after = self.invoke('status', 'task')
+        self.assertEqual(after['workspace_id'], before['workspace_id'])
+        self.assertEqual(after['revision'], state.revision)
+        resumed = self.invoke('resume', 'task', '--reconciliation-ref', 'checked-fixture')
+        self.assertEqual((resumed['status'], resumed['attempts']), ('completed', 2))
+
+    def test_unfinished_check_is_blocked_without_repeating_effect(self):
+        marker = self.base / 'effect'
+        self.task['checks'][0]['argv'][-1] = f"open({str(marker)!r}, 'a').write('x')"
+        self.save()
+        script = """
+import os
+from foundry.cli import main
+from foundry.verification import ArtifactStore
+ArtifactStore.put = lambda *args: os._exit(78)
+raise SystemExit(main())
+"""
+        result = subprocess.run([sys.executable, '-c', script, '--root', self.root,
+                                 'submit', 'task', self.file], env=self.env, timeout=15)
+        self.assertEqual(result.returncode, 78)
+        state = self.wait_for_block_without_cli()
+        self.assertIn('during verification', state.reason)
+        self.assertTrue(state.source_snapshot)
+        self.invoke('resume', 'task', code=2)
+        self.invoke('evidence', 'task', code=2)
+        self.assertEqual(marker.read_text(), 'x')
+
+    def test_status_recovers_when_monitor_is_also_lost(self):
+        script = """
+import contextlib, os
+import foundry.cli as cli
+cli.monitor = lambda *args: contextlib.nullcontext()
+cli.CodexRuntime.execute = lambda *args, **kwargs: os._exit(77)
+raise SystemExit(cli.main())
+"""
+        result = subprocess.run([sys.executable, '-c', script, '--root', self.root,
+                                 'submit', 'task', self.file], env=self.env, timeout=15)
+        self.assertEqual(result.returncode, 77)
+        state = self.invoke('status', 'task')
+        self.assertEqual(state['status'], 'blocked')
+        self.assertTrue(state['needs_reconciliation'])
+        self.assertEqual(self.invoke('status', 'task'), state)
