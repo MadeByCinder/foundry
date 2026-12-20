@@ -29,6 +29,9 @@ def _launcher():
 
 def _definition(task_id, path):
     data = json.loads(path.read_text())
+    model = data.pop('model', None)
+    if model is not None and (not isinstance(model, str) or not model.strip()):
+        raise ValueError('model must be a nonempty name')
     repository = str(Path(data.pop('repository')).resolve(strict=True))
     base = data.pop('base_revision')
     maximum = data.pop('max_attempts', 3)
@@ -36,8 +39,12 @@ def _definition(task_id, path):
         raise ValueError('max_attempts must be a positive integer')
     checks = tuple(pin_check(**item) for item in data.pop('checks'))
     spec = TaskSpec(task_id=task_id, required_check_ids=tuple(c.check_id for c in checks), **data)
-    return json.loads(json.dumps(dict(version=1, repository=repository, base_revision=base,
-        max_attempts=maximum, task=asdict(spec), checks=[asdict(c) for c in checks])))
+    definition = dict(version=1, repository=repository, base_revision=base,
+                      max_attempts=maximum, task=asdict(spec), checks=[asdict(c) for c in checks])
+    if model is not None:
+        definition['model'] = model
+    return json.loads(json.dumps(definition))
+
 
 
 def _check(raw):
@@ -124,7 +131,7 @@ def _execute(args, store, controller, workspaces, verifier):
         raise ValueError('Expected a pending task')
     workspace = saved['workspace']
     workspaces.reopen(workspace)
-    runtime = CodexRuntime(store, workspaces, command=_launcher())
+    runtime = CodexRuntime(store, workspaces, command=_launcher(), model=saved['definition'].get('model'))
     token = f'attempt-{state.attempts + 1}'
     session = _session(task_id, state.attempts + 1)
     cancellation = Ownership(controller, task_id, token)

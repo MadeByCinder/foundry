@@ -8,7 +8,10 @@ Build a dependable AI coding harness for substantial software projects. Foundry
 owns requirements, orchestration, durable records, and verification decisions;
 an existing coding runtime will own the model/tool loop.
 
-**Next up is a matched runtime comparison.** The [live crash experiment](cli.md#live-crash-recovery)
+**Next up is a larger repeated evaluation and stronger isolation.** The
+[matched pilot](benchmarks.md) completed five pairs and a separate crash pair.
+Both paths passed all five. The framework adds optional model pinning and
+numeric token usage events. Benchmark directories stay outside the repository. The [live crash experiment](cli.md#live-crash-recovery)
 at `85b1a28` reached verified completion after explicit operator reconciliation.
 The follow-up [worker monitor](cli.md#automatic-orphan-detection) automatically
 blocked a killed live CLI worker before any status command. Operator reconciliation
@@ -41,7 +44,7 @@ tests use a protocol fixture and real subprocess checks. A separate live CLI run
 - Interruptions invalidate ownership. Resume requires a reconciliation reference
   when external outcomes may be uncertain.
 
-**122 tests pass (62 prior + 27 runtime/runner + 24 verification + 9 CLI tests).** Tests include storage
+**124 tests pass (62 prior + 27 runtime/runner + 24 verification + 9 CLI + 2 benchmark tests).** Tests include storage
 recovery after abrupt subprocess exits, concurrent claims and retries, failed
 commits, stale workers, incomplete or outdated evidence, and attempt exhaustion.
 
@@ -138,7 +141,7 @@ original proposal. All other retries refuse inference. Explicit resume requires 
 new attempt ID, terminal saved history, and host reconciliation. Approval requests
 are denied; there is no approval-granting UI.
 
-Compare the same coding task against the runtime alone under a matched budget.
+See benchmarks.md for matched runs and interpretation limits.
 See `scripts/probe_codex_runtime.py` for the opt-in model-backed smoke test;
 ordinary tests use subprocess fixtures and make no model calls.
 
@@ -172,8 +175,6 @@ there is no security sandbox or detached-descendant supervisor. See verification
 
 ## Suggested next-session prompt
 
-> Continue Foundry in /Users/douglasuretsky/Projects/foundry. Read AGENTS.md and
-> docs/handoff.md, preserving all existing work. Review the live CLI demonstration
-> in docs/cli.md and scripts/probe_cli.py.
-> Review the worker recovery results and compare with the runtime alone under matching
-> conditions. Record limitations and update project status.
+> Review the matched pilot in docs/benchmarks.md. Design a larger repeated
+> evaluation with balanced order and meaningful regression risks. Preserve
+> the existing recovery gates and keep generated artifacts outside Git.

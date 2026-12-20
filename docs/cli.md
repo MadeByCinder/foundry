@@ -34,7 +34,8 @@ python3 -m foundry --root "$HOME/.foundry" status add-1
 python3 -m foundry --root "$HOME/.foundry" evidence add-1
 ```
 
-Submission runs in the foreground and uses the host Codex login. It prepares an
+The optional task field `model` pins an explicit model for all attempts. If omitted,
+the runtime selects its configured default. Submission runs in the foreground and uses the host Codex login. It prepares an
 independent checkout of the committed revision, saves pinned definitions before
 inference, runs the coding runtime, then verifies the submitted snapshot. A task
 ID identifies one submission within a state directory. A repeated identical

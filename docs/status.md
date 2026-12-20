@@ -24,7 +24,7 @@ Updated: 2026-12-19
 
 ## Verified
 
-122 tests pass on Python 3.13, including nine CLI tests using a subprocess
+124 tests pass on Python 3.13, including nine CLI tests using a subprocess
 runtime fixture and real checks. They cover interruption, retry safety, saved
 evidence, and host exit after verification but before controller completion. Verification tests execute real local commands and cover
 passing/failing evidence, input/source drift, artifacts, cleanup failure, bounded
@@ -66,11 +66,18 @@ replay. Saved interrupted status does not prove process quiescence. Stronger
 descendant supervision and external-effect reconciliation remain prerequisites
 for unattended recovery. See [runtime contract](runtime.md).
 
+## Comparative evaluation
+
+The [matched pilot](benchmarks.md) used gpt-6.3-astra on five synthetic tasks
+and a separate crash pair. Both paths passed all five shared checks. Foundry
+cleared old evidence on revision and blocked the killed attempt. The pilot
+cannot establish a speed, cost or quality advantage.
+
 ## Next
 
-Compare the same task and budget against the runtime alone. Strengthen process isolation before unattended execution/recovery.
+Repeat with larger tasks and balanced ordering. Strengthen process isolation before unattended execution/recovery.
 
 No general security sandbox, automated external reconciliation, approval-granting
-UI, deployment, or end-to-end comparative evaluation
+UI or deployment
 exists yet. Attempt limits exist; monetary/token budgets do not. Physical disk
 failure and cross-version/platform runtime compatibility are not demonstrated.

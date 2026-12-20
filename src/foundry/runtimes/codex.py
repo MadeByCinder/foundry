@@ -126,6 +126,15 @@ class CodexRuntime:
                     'status': turn.get('status')}
         if params.get('turnId') != turn_id:
             return None
+        if method == 'thread/tokenUsage/updated':
+            usage = params.get('tokenUsage')
+            total = usage.get('total') if isinstance(usage, dict) else None
+            if isinstance(total, dict) and type(total.get('totalTokens')) is int:
+                fields = ('inputTokens', 'cachedInputTokens', 'outputTokens',
+                          'reasoningOutputTokens', 'totalTokens')
+                return {'method': method, 'thread_id': thread_id, 'turn_id': turn_id,
+                        'usage': {k: total[k] for k in fields
+                                  if type(total.get(k)) is int and total[k] >= 0}}
         if method == 'foundry/requestDeclined':
             return {'method': method, 'thread_id': thread_id, 'turn_id': turn_id}
         if method in ('item/started', 'item/completed'):

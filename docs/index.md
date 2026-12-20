@@ -28,3 +28,5 @@ identified as implemented in README.md.
 
 - [Pinned checks, artifacts, and run manifests](verification.md)
 - [Local verification decision](decisions/0006-local-verification.md)
+
+- [Comparative benchmarks and pilot results](benchmarks.md)

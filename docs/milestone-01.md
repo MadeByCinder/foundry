@@ -23,7 +23,7 @@ Output: a reviewable code snapshot plus recorded check results and honest task s
 - Demonstrated [live CLI worker recovery](cli.md#live-crash-recovery) with the original edit and task events intact after SIGKILL.
 - An operation with an uncertain outcome is reconciled before being repeated.
 - Exhausting retries or budget produces an explicit incomplete result.
-- Compare against the same runtime without Foundry using the same task and budget.
+- Ran a [matched pilot](benchmarks.md) with the same model, tasks, turn limits and deadlines. Monetary and token caps remain unavailable.
 
 ## Deferred
 
